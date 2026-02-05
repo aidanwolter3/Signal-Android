@@ -8,6 +8,7 @@ package org.thoughtcrime.securesms.nicknames
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.foundation.layout.Box
@@ -46,6 +47,7 @@ import org.signal.core.ui.compose.Previews
 import org.signal.core.ui.compose.Scaffolds
 import org.signal.core.ui.compose.SignalIcons
 import org.signal.core.util.getParcelableCompat
+import org.signal.core.util.isNotNullOrBlank
 import org.thoughtcrime.securesms.PassphraseRequiredActivity
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.AvatarImage
@@ -68,6 +70,17 @@ class NicknameActivity : PassphraseRequiredActivity(), NicknameContentCallback {
 
   private val viewModel: NicknameViewModel by viewModel {
     NicknameViewModel(args.recipientId)
+  }
+
+  private val avatarPhotoLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    if (uri != null) {
+      contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+      viewModel.onLocalAvatarChanged(uri.toString())
+    }
+  }
+
+  private fun launchAvatarPicker() {
+    avatarPhotoLauncher.launch(arrayOf("image/*"))
   }
 
   override fun onPreCreate() {
@@ -123,6 +136,14 @@ class NicknameActivity : PassphraseRequiredActivity(), NicknameContentCallback {
     viewModel.onNoteChanged(value)
   }
 
+  override fun onAvatarClick() {
+    launchAvatarPicker()
+  }
+
+  override fun onRemoveAvatarClick() {
+    viewModel.onLocalAvatarChanged(null)
+  }
+
   /**
    * @param recipientId     The recipient to edit the nickname and note for
    * @param focusNoteFirst  Whether default focus should be on the edit note field
@@ -171,6 +192,8 @@ private interface NicknameContentCallback {
   fun onFirstNameChanged(value: String)
   fun onLastNameChanged(value: String)
   fun onNoteChanged(value: String)
+  fun onAvatarClick()
+  fun onRemoveAvatarClick()
 }
 
 @DayNightPreviews
@@ -185,6 +208,8 @@ private fun NicknameContentPreview() {
         override fun onFirstNameChanged(value: String) = Unit
         override fun onLastNameChanged(value: String) = Unit
         override fun onNoteChanged(value: String) = Unit
+        override fun onAvatarClick() = Unit
+        override fun onRemoveAvatarClick() = Unit
       }
     }
 
@@ -241,6 +266,26 @@ private fun NicknameContent(
               AvatarImage(recipient = state.recipient, modifier = Modifier.size(80.dp))
             } else {
               Spacer(modifier = Modifier.size(80.dp))
+            }
+          }
+
+          Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.fillMaxWidth()
+          ) {
+            TextButton(onClick = callback::onAvatarClick) {
+              Text(text = stringResource(id = R.string.NicknameActivity__change_photo))
+            }
+          }
+
+          if (state.recipient?.extras?.localAvatarUri().isNotNullOrBlank()) {
+            Box(
+              contentAlignment = Alignment.Center,
+              modifier = Modifier.fillMaxWidth()
+            ) {
+              TextButton(onClick = callback::onRemoveAvatarClick) {
+                Text(text = stringResource(id = R.string.NicknameActivity__remove_photo))
+              }
             }
           }
         }

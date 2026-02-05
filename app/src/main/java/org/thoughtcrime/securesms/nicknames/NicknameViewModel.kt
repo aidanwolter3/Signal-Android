@@ -110,6 +110,13 @@ class NicknameViewModel(
   }
 
   @MainThread
+  fun onLocalAvatarChanged(value: String?) {
+    viewModelScope.launch(Dispatchers.IO) {
+      SignalDatabase.recipients.setLocalAvatarUri(recipientId, value)
+    }
+  }
+
+  @MainThread
   fun save() {
     viewModelScope.launch {
       val stateSnapshot = state.value.copy(formState = NicknameState.FormState.SAVING)

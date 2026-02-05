@@ -8028,6 +8028,8 @@
     <string name="NicknameActivity__note">Note</string>
     <!-- Button label to save -->
     <string name="NicknameActivity__save">Save</string>
+    <string name="NicknameActivity__change_photo">Change photo</string>
+    <string name="NicknameActivity__remove_photo">Remove photo</string>
     <!-- Dialog title for note and name deletion -->
     <string name="NicknameActivity__delete_nickname">Delete?</string>
     <!-- Dialog message for note and name deletion -->
