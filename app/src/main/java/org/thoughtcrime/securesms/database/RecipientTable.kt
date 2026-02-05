@@ -2285,6 +2285,10 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
     updateExtras(id) { it.lastStoryView(System.currentTimeMillis()) }
   }
 
+  fun setLocalAvatarUri(id: RecipientId, uri: String?) {
+    updateExtras(id) { it.localAvatarUri(uri) }
+  }
+
   fun getAllE164s(): Set<String> {
     val results: MutableSet<String> = HashSet()
     readableDatabase.query(TABLE_NAME, arrayOf(E164), null, null, null, null, null).use { cursor ->

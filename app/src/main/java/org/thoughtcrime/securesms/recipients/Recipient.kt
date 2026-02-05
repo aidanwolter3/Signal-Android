@@ -247,6 +247,8 @@ class Recipient(
   val contactPhoto: ContactPhoto?
     get() = if (isSelf) {
       null
+    } else if (extras.map { it.localAvatarUri().isNotNullOrBlank() }.orElse(false)) {
+      SystemContactPhoto(id, Uri.parse(extras.get().localAvatarUri()), 0)
     } else if (groupIdValue != null && groupAvatarId.isPresent) {
       GroupRecordContactPhoto(groupIdValue, groupAvatarId.get())
     } else if (systemContactPhoto != null && SignalStore.settings.isPreferSystemContactPhotos) {
@@ -264,7 +266,7 @@ class Recipient(
    */
   val hasAvatar: Boolean
     get() {
-      return (isIndividual && profileAvatar != null) || (isGroup && groupAvatarId.orElse(0L) != 0L)
+      return (isIndividual && (extras.map { it.localAvatarUri().isNotNullOrBlank() }.orElse(false) || profileAvatar != null)) || (isGroup && groupAvatarId.orElse(0L) != 0L)
     }
 
   /** The URI of the ringtone that should be used when receiving a message from this recipient, if set. */
@@ -754,15 +756,19 @@ class Recipient(
       return recipientExtras.lastStoryView > 0L
     }
 
+    fun localAvatarUri(): String? {
+      return recipientExtras.localAvatarUri
+    }
+
     override fun equals(o: Any?): Boolean {
       if (this === o) return true
       if (o == null || javaClass != o.javaClass) return false
       val that = o as Extras
-      return manuallyShownAvatar() == that.manuallyShownAvatar() && hideStory() == that.hideStory() && hasViewedStory() == that.hasViewedStory()
+      return manuallyShownAvatar() == that.manuallyShownAvatar() && hideStory() == that.hideStory() && hasViewedStory() == that.hasViewedStory() && localAvatarUri() == that.localAvatarUri()
     }
 
     override fun hashCode(): Int {
-      return Objects.hash(manuallyShownAvatar(), hideStory(), hasViewedStory())
+      return Objects.hash(manuallyShownAvatar(), hideStory(), hasViewedStory(), localAvatarUri())
     }
 
     companion object {

@@ -199,6 +199,7 @@ message RecipientExtras {
     bool  manuallyShownAvatar = 1;
     bool  hideStory           = 2;
     int64 lastStoryView       = 3;
+    string localAvatarUri     = 4;
 }
 
 message CustomAvatar {
